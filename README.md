@@ -1,4 +1,3 @@
-
 # Epileptic Seizure Detection using LSTM
 
 **Nama:** Veby Novalisa
@@ -7,94 +6,101 @@
 
 ## 1. Introduction
 
-Epilepsi adalah gangguan neurologis yang menyebabkan kejang berulang akibat aktivitas listrik otak yang tidak normal. Aktivitas ini direkam menggunakan EEG (Electroencephalography) sebagai sinyal yang berubah sepanjang waktu. Memeriksa rekaman EEG secara manual membutuhkan waktu, sehingga diperlukan pendekatan otomatis. Karena sinyal EEG adalah sequential data, LSTM dipilih untuk mempelajari pola urutan nilai sinyal tersebut.
+Epilepsi merupakan gangguan neurologis yang menyebabkan kejang berulang akibat aktivitas listrik otak yang tidak normal. Aktivitas tersebut dapat direkam menggunakan EEG (Electroencephalography) dalam bentuk sinyal yang berubah sepanjang waktu.
+
+Analisis rekaman EEG secara manual membutuhkan waktu dan ketelitian. Oleh karena itu, proyek ini menerapkan Long Short-Term Memory (LSTM) untuk mempelajari pola pada sinyal EEG dan mengklasifikasikannya ke dalam kategori seizure dan non-seizure.
 
 ## 2. Case Description
 
-Proyek ini mengklasifikasikan sinyal EEG menjadi dua kategori: **seizure** dan **non-seizure**.
+Proyek ini berfokus pada klasifikasi sinyal EEG ke dalam dua kategori, yaitu **seizure** dan **non-seizure**.
 
-Kelas seizure hanya sekitar 20% dari data, sehingga akurasi saja bisa menyesatkan. Metrik utama yang digunakan adalah precision, recall, dan F1-score untuk kelas seizure. Model LSTM dibandingkan dengan baseline Logistic Regression.
+Dataset memiliki jumlah sampel seizure yang lebih sedikit dibandingkan non-seizure, dengan proporsi sekitar 20% dari keseluruhan data. Evaluasi model menggunakan precision, recall, dan F1-score untuk mengetahui kemampuan model dalam mengenali aktivitas kejang.
+
+Model LSTM dibandingkan dengan Logistic Regression sebagai baseline untuk melihat perbedaan performa keduanya dalam mengklasifikasikan sinyal EEG.
 
 ## 3. Data Description
 
-Dataset: **Epileptic Seizure Recognition** (diperoleh melalui [Kaggle](https://www.kaggle.com/datasets/yasserhessein/epileptic-seizure-recognition)). Data asli berasal dari Andrzejak dkk. (2001), Bonn University.
+Dataset yang digunakan adalah **Epileptic Seizure Recognition**, yang diperoleh melalui [Kaggle](https://www.kaggle.com/datasets/yasserhessein/epileptic-seizure-recognition). Data asli berasal dari Andrzejak dkk. (2001), Bonn University.
 
 | Informasi | Keterangan |
 |---|---|
 | Jumlah sampel | 11.500 |
-| Fitur | 178 nilai sinyal EEG per sampel (1 detik rekaman) |
+| Fitur | 178 nilai sinyal EEG per sampel |
 | Rekaman asli | 500 rekaman, masing-masing dipotong menjadi 23 bagian |
 | Kelas asli | 5 kelas, masing-masing 2.300 sampel |
 
-Label asli: 1 = seizure, 2 = area tumor, 3 = area otak sehat, 4 = mata tertutup, 5 = mata terbuka. Kelas 1 dijadikan **seizure**, sedangkan kelas 2–5 dijadikan **non-seizure**.
+Label asli terdiri dari lima kelas: kelas 1 menunjukkan seizure, sedangkan kelas 2–5 menunjukkan kondisi non-seizure. Dalam proyek ini, kelas 1 dijadikan **seizure**, sementara kelas 2–5 digabungkan menjadi **non-seizure**.
 
-### Contoh Sinyal EEG per Kelas
-
-![Contoh Sinyal EEG per Kelas](images/eeg_signals.png)
-
-Data dibagi **per rekaman** (350 train, 75 validation, 75 test) agar potongan dari rekaman yang sama tidak masuk ke train dan test sekaligus (data leakage). Setiap rekaman asli dipotong menjadi 23 bagian yang sangat mirip, sehingga jika dibagi secara acak, hasil evaluasi bisa terlihat terlalu bagus.
+Data dibagi berdasarkan rekaman asli menjadi 350 rekaman untuk training, 75 untuk validation, dan 75 untuk testing. Pembagian ini dilakukan agar segmen dari rekaman yang sama tidak tersebar ke beberapa subset dan menyebabkan data leakage.
 
 **Preprocessing:**
 
-- Normalisasi z-score, dengan mean dan standar deviasi dihitung hanya dari data train.
-- Input LSTM berbentuk `(jumlah sampel, 178, 1)`, yaitu 178 time step dengan 1 nilai sinyal pada tiap step.
-- Class weight `balanced` untuk menangani kelas seizure yang hanya 20% dari data.
+- Normalisasi menggunakan z-score dengan mean dan standar deviasi yang dihitung dari data training.
+- Bentuk input LSTM: `(jumlah sampel, 178, 1)`.
+- Penggunaan class weight `balanced` untuk menangani ketidakseimbangan kelas.
 
 ## 4. Performance Analysis
 
-Model LSTM terdiri dari satu atau dua layer LSTM (tergantung konfigurasi), dropout, dan satu neuron output dengan aktivasi sigmoid. Model dilatih dengan optimizer Adam dan loss binary cross-entropy, batch size 64, maksimum 50 epoch, serta early stopping (memantau validation loss, patience 5) agar training berhenti sebelum overfitting. Semua eksperimen memakai random seed 42.
+Model LSTM menggunakan satu atau dua layer LSTM sesuai konfigurasi eksperimen, diikuti dropout dan satu neuron output dengan aktivasi sigmoid.
 
-Enam konfigurasi LSTM dicoba (jumlah unit, jumlah layer, dropout, dan learning rate), dan konfigurasi dipilih berdasarkan F1-score seizure pada validation set. Test set tidak dipakai untuk memilih parameter.
+Training menggunakan optimizer Adam, binary cross-entropy loss, batch size 64, maksimum 50 epoch, dan early stopping dengan patience 5 berdasarkan validation loss. Seluruh eksperimen menggunakan random seed 42.
 
-### Perbandingan Konfigurasi
+Enam konfigurasi diuji dengan variasi jumlah unit LSTM, jumlah layer, dropout, dan learning rate. Konfigurasi terbaik dipilih berdasarkan F1-score kelas seizure pada validation set. Test set tidak digunakan dalam pemilihan parameter.
 
-![Perbandingan Konfigurasi](images/configuration_comparison.png)
+**Perbandingan Konfigurasi**
 
-Konfigurasi terbaik: **64 unit, 1 layer, dropout 0,3, learning rate 0,001**.
+![Perbandingan Konfigurasi](images/config_results.png)
 
-### Kurva Training
+Konfigurasi terbaik menggunakan **64 unit LSTM, 1 layer, dropout 0,3, dan learning rate 0,001**.
 
-![Kurva Training](images/training_curves.png)
+**Training Curves**
 
-Loss turun cepat di awal lalu stabil di kisaran 0,1, dan accuracy naik hingga sekitar 0,96–0,97. Training berhenti di epoch 23 oleh early stopping, dan bobot terbaik dikembalikan. Tidak terlihat tanda overfitting yang jelas.
+![Training Curves](images/training_curves.png)
 
-### Hasil pada Test Set
+Training berhenti pada epoch ke-23 melalui early stopping. Loss menurun dan stabil di sekitar 0,1, sedangkan accuracy mencapai sekitar 0,96–0,97. Berdasarkan kurva training dan validation, tidak terlihat indikasi overfitting yang jelas.
+
+**Hasil Evaluasi pada Test Set**
 
 | Class | Precision | Recall | F1-score |
 |---|---:|---:|---:|
-| non-seizure | 1,0000 | 0,9783 | 0,9890 |
-| seizure | 0,9200 | 1,0000 | 0,9583 |
+| Non-seizure | 1,0000 | 0,9783 | 0,9890 |
+| Seizure | 0,9200 | 1,0000 | 0,9583 |
 
-**Accuracy:** 0,9826.
+**Accuracy:** 0,9826
 
-### Confusion Matrix
+**Confusion Matrix**
 
 ![Confusion Matrix](images/confusion_matrix.png)
 
-### Perbandingan Model
+**Perbandingan Model**
 
 | Model | F1-score seizure (test) |
 |---|---:|
 | Logistic Regression | 0,3864 |
 | **LSTM** | **0,9583** |
 
-**Analisis:**
+**Analisis Hasil:**
 
-- LSTM jauh lebih baik daripada Logistic Regression, yang tidak secara khusus memodelkan hubungan temporal pada sinyal EEG.
-- Seluruh segmen seizure pada test set berhasil dikenali (recall 1,00), tetapi terdapat 30 segmen non-seizure yang salah diklasifikasikan sebagai seizure.
-- Selisih antar konfigurasi kecil (F1 validation 0,913–0,932), dan test set hanya berisi 75 rekaman (15 di antaranya seizure), sehingga hasil ini perlu ditafsirkan dengan hati-hati.
+- LSTM menghasilkan F1-score seizure yang lebih tinggi dibandingkan Logistic Regression.
+- Recall seizure mencapai 1,0000, yang berarti seluruh segmen seizure pada test set berhasil dikenali.
+- Terdapat 30 segmen non-seizure yang salah diklasifikasikan sebagai seizure.
+- F1-score validation dari enam konfigurasi berada pada rentang 0,913–0,932. Hasil test perlu ditafsirkan dengan hati-hati karena hanya menggunakan 75 rekaman, termasuk 15 rekaman seizure.
 
-**Keterbatasan:** Data berasal dari 500 rekaman (bukan pasien independen), kelas non-seizure mencampur beberapa kondisi perekaman, dan hanya digunakan satu seed dan satu pembagian data. Proyek ini bersifat akademik dan bukan alat diagnosis medis.
+**Keterbatasan:**
+
+Dataset hanya mencakup 500 rekaman dan tidak merepresentasikan 500 pasien independen. Kelas non-seizure juga mencakup beberapa kondisi perekaman yang berbeda. Selain itu, eksperimen hanya menggunakan satu random seed dan satu pembagian data. Model ini dikembangkan untuk keperluan akademik dan bukan sebagai alat diagnosis medis.
 
 ## 5. Coding
 
-Kode lengkap tersedia pada file `seizure_detection_lstm.ipynb`.
+Implementasi lengkap tersedia dalam notebook `seizure_detection_lstm.ipynb`.
 
-**Cara menjalankan:**
+**Cara Menjalankan:**
 
-1. Unduh dataset dari Kaggle.
-2. Buka notebook di Google Colab. GPU bersifat opsional, tetapi dapat mempercepat training.
-3. Jalankan semua sel dan upload file CSV saat diminta.
+1. Unduh dataset dari [Kaggle](https://www.kaggle.com/datasets/yasserhessein/epileptic-seizure-recognition).
+2. Buka notebook menggunakan Google Colab.
+3. Jalankan seluruh sel dan unggah file CSV dataset ketika diminta.
+
+GPU bersifat opsional, tetapi dapat membantu mempercepat proses training.
 
 ## References
 
