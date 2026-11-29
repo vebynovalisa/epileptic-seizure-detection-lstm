@@ -1,3 +1,4 @@
+
 # Epileptic Seizure Detection using LSTM
 
 **Nama:** Veby Novalisa
@@ -57,7 +58,7 @@ Konfigurasi terbaik menggunakan **64 unit LSTM, 1 layer, dropout 0,3, dan learni
 
 ![Training Curves](images/training_curves.png)
 
-Training berhenti pada epoch ke-23 melalui early stopping. Loss menurun dan stabil di sekitar 0,1, sedangkan accuracy mencapai sekitar 0,96–0,97. Berdasarkan kurva training dan validation, tidak terlihat indikasi overfitting yang jelas.
+Training berhenti pada epoch ke-23 melalui early stopping berdasarkan validation loss. Selama training, loss menurun dan accuracy mencapai sekitar 0,96–0,97. Meskipun tidak menunjukkan overfitting yang jelas, kurva training dan validation sempat mengalami fluktuasi pada beberapa epoch. Bobot model terbaik kemudian dipulihkan menggunakan `restore_best_weights=True`.
 
 **Hasil Evaluasi pada Test Set**
 
@@ -96,9 +97,9 @@ Implementasi lengkap tersedia dalam notebook `seizure_detection_lstm.ipynb`.
 
 **Cara Menjalankan:**
 
-1. Unduh dataset dari [Kaggle](https://www.kaggle.com/datasets/yasserhessein/epileptic-seizure-recognition).
+1. Unduh dataset [Epileptic Seizure Recognition](https://www.kaggle.com/datasets/yasserhessein/epileptic-seizure-recognition) dari Kaggle.
 2. Buka notebook menggunakan Google Colab.
-3. Jalankan seluruh sel dan unggah file CSV dataset ketika diminta.
+3. Jalankan seluruh sel dan unggah file `Epileptic Seizure Recognition.csv` jika diminta.
 
 GPU bersifat opsional, tetapi dapat membantu mempercepat proses training.
 
