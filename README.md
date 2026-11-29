@@ -2,7 +2,6 @@
 # Epileptic Seizure Detection using LSTM
 
 **Nama:** Veby Novalisa
-
 **NIM:** 2802552811
 
 ## 1. Introduction
